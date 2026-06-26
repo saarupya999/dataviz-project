@@ -1,0 +1,398 @@
+---
+title: "Data Visualization for Exploratory Data Analysis"
+output: 
+  html_document:
+    keep_md: true
+    toc: true
+    toc_float: true
+---
+
+# Data Visualization Project 03
+
+
+In this exercise you will explore methods to create different types of data visualizations (such as plotting text data, or exploring the distributions of continuous variables).
+
+
+## PART 1: Density Plots
+
+Using the dataset obtained from FSU's [Florida Climate Center](https://climatecenter.fsu.edu/climate-data-access-tools/downloadable-data), for a station at Tampa International Airport (TPA) for 2022, attempt to recreate the charts shown below which were generated using data from 2016. You can read the 2022 dataset using the code below: 
+
+```{r, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(lubridate)
+library(ggridges)
+library(plotly)
+library(viridis)
+weather_tpa <- read_csv("https://raw.githubusercontent.com/aalhamadani/datasets/master/tpa_weather_2022.csv")
+# random sample 
+sample_n(weather_tpa, 4)
+```
+
+See Slides from Week 4 of Visualizing Relationships and Models (slide 10) for a reminder on how to use this type of dataset with the `lubridate` package for dates and times (example included in the slides uses data from 2016).
+
+Using the 2022 data: 
+
+(a) Create a plot like the one below:
+
+```{r, echo = FALSE, out.width="80%", fig.align='center'}
+knitr::include_graphics("https://raw.githubusercontent.com/aalhamadani/dataviz_final_project/main/figures/tpa_max_temps_facet.png")
+```
+```{r fig.alt="Histogram showing the distribution of maximum daily temperatures by month at Tampa International Airport during 2022."}
+
+weather_tpa %>%
+  mutate(
+    date = make_date(year, month, day),
+    month_name = month(date, label = TRUE)
+  ) %>%
+  filter(max_temp != -99.9) %>%
+  ggplot(aes(x = max_temp)) +
+  geom_histogram(
+    binwidth = 3,
+    fill = viridis(1),
+    color = "white"
+  ) +
+  facet_wrap(~month_name, ncol = 3) +
+  labs(
+    title = "Maximum Daily Temperatures by Month",
+    subtitle = "Tampa International Airport (2022)",
+    x = "Maximum Temperature (°F)",
+    y = "Number of Days"
+  ) +
+  theme_minimal()
+```
+**Comment:** The histogram shows the distribution of maximum daily temperatures for each month during 2022. Winter months have lower temperatures, while summer months are warmer and more consistent. Faceting by month makes seasonal changes easy to compare.
+
+Hint: the option `binwidth = 3` was used with the `geom_histogram()` function.
+
+(b) Create a plot like the one below:
+
+```{r, echo = FALSE, out.width="80%", fig.align='center'}
+knitr::include_graphics("https://raw.githubusercontent.com/aalhamadani/dataviz_final_project/main/figures/tpa_max_temps_density.png")
+```
+```{r fig.alt="Density plot showing the distribution of maximum daily temperatures recorded during 2022."}
+
+weather_tpa %>%
+  filter(max_temp != -99.9) %>%
+  ggplot(aes(x = max_temp)) +
+  geom_density(
+    kernel = "gaussian",
+    bw = 0.5,
+    fill = "lightblue",
+    color = "blue",
+    alpha = 0.5
+  ) +
+  labs(
+    title = "Density Plot of Maximum Daily Temperatures",
+    subtitle = "Tampa International Airport (2022)",
+    x = "Maximum Temperature (°F)",
+    y = "Density"
+  ) +
+  theme_minimal()
+
+```
+Hint: check the `kernel` parameter of the `geom_density()` function, and use `bw = 0.5`.
+
+**Comment:** The density plot provides a smooth representation of the distribution of maximum daily temperatures in Tampa during 2022. Most temperatures are concentrated in the warmer range, with fewer observations at very low or very high temperatures. Using a density curve makes it easier to identify the overall shape of the distribution compared to a histogram.
+
+(c) Create a plot like the one below:
+
+```{r, echo = FALSE, out.width="80%", fig.align='center'}
+knitr::include_graphics("https://raw.githubusercontent.com/aalhamadani/dataviz_final_project/main/figures/tpa_max_temps_density_facet.png")
+```
+```{r fig.alt="Faceted density plots comparing monthly distributions of maximum daily temperatures during 2022."}
+
+weather_tpa %>%
+  mutate(
+    date = make_date(year, month, day),
+    month_name = month(date, label = TRUE)
+  ) %>%
+  filter(max_temp != -99.9) %>%
+  ggplot(aes(x = max_temp)) +
+  geom_density(
+    fill = "lightblue",
+    color = "blue",
+    alpha = 0.5
+  ) +
+  facet_wrap(~month_name, ncol = 3) +
+  labs(
+    title = "Density of Maximum Daily Temperatures by Month",
+    subtitle = "Tampa International Airport (2022)",
+    x = "Maximum Temperature (°F)",
+    y = "Density"
+  ) +
+  theme_minimal()
+
+```
+
+Hint: default options for `geom_density()` were used.
+
+**Comment:** The faceted density plots show how the distribution of maximum daily temperatures changes throughout the year. Winter months have lower temperature ranges, while summer months are concentrated at higher temperatures. Viewing each month separately makes seasonal differences much easier to compare.
+
+(d) Generate a plot like the chart below:
+
+
+```{r, echo = FALSE, out.width="80%", fig.align='center'}
+knitr::include_graphics("https://raw.githubusercontent.com/aalhamadani/dataviz_final_project/main/figures/tpa_max_temps_ridges_plasma.png")
+```
+```{r fig.alt="Ridgeline plot showing monthly distributions of maximum daily temperatures using a Viridis plasma color palette."}
+
+weather_tpa %>%
+  mutate(
+    date = make_date(year, month,day),
+    month_name = month(date, label = TRUE)
+  ) %>%
+  filter(max_temp != -99.9) %>%
+  ggplot(aes(
+    x = max_temp,
+    y = month_name,
+    fill = month_name
+  )) +
+  geom_density_ridges(
+    quantile_lines = TRUE,
+    quantiles = 2,
+    alpha = 0.8,
+    scale = 1.8
+  ) +
+  scale_fill_viridis_d(option = "plasma") +
+  labs(
+    title = "Maximum Daily Temperature Distribution by Month",
+    x = "Maximum Temperature (°F)",
+    y = "Month"
+  ) +
+  theme_ridges() +
+  theme(legend.position = "none")
+
+```
+
+Hint: use the`{ggridges}` package, and the `geom_density_ridges()` function paying close attention to the `quantile_lines` and `quantiles` parameters. The plot above uses the `plasma` option (color scale) for the _viridis_ palette.
+
+**Comment:** The ridge plot compares the distribution of maximum daily temperatures across all months in a single figure. The median line within each ridge makes it easy to compare the typical temperature for each month, while the plasma color palette improves readability and meets accessibility guidelines.
+
+(e) Create a plot of your choice that uses the attribute for precipitation _(values of -99.9 for temperature or -99.99 for precipitation represent missing data)_.
+
+```{r fig.alt="Bar chart showing total monthly precipitation recorded at Tampa International Airport during 2022."}
+
+weather_tpa %>%
+  filter(precipitation != -99.99) %>%
+  mutate(
+    date = make_date(year, month, day),
+    month_name = month(date, label = TRUE)
+  ) %>%
+  group_by(month_name) %>%
+  summarise(total_precip = sum(precipitation, na.rm = TRUE)) %>%
+  ggplot(aes(x = month_name,
+             y = total_precip,
+             fill = total_precip)) +
+  geom_col() +
+  scale_fill_viridis_c(option = "plasma") +
+  labs(
+    title = "Total Monthly Precipitation in Tampa (2022)",
+    x = "Month",
+    y = "Total Precipitation (inches)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+```
+**Comment:** This bar chart summarizes the total monthly precipitation recorded at Tampa International Airport during 2022. It highlights seasonal rainfall patterns and makes it easy to identify the wettest and driest months of the year. Using a Viridis color palette improves readability and accessibility.
+
+## PART 2 
+
+### Option (B): Data on Concrete Strength 
+
+Concrete is the most important material in **civil engineering**. The concrete compressive strength is a highly nonlinear function of _age_ and _ingredients_. The dataset used here is from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/ml/index.php), and it contains 1030 observations with 9 different attributes 9 (8 quantitative input variables, and 1 quantitative output variable). A data dictionary is included below: 
+
+
+Variable                      |    Notes                
+------------------------------|-------------------------------------------
+Cement                        | kg in a $m^3$ mixture             
+Blast Furnace Slag            | kg in a $m^3$ mixture  
+Fly Ash                       | kg in a $m^3$ mixture             
+Water                         | kg in a $m^3$ mixture              
+Superplasticizer              | kg in a $m^3$ mixture
+Coarse Aggregate              | kg in a $m^3$ mixture
+Fine Aggregate                | kg in a $m^3$ mixture      
+Age                           | in days                                             
+Concrete compressive strength | MPa, megapascals
+
+
+Below we read the `.csv` file using `readr::read_csv()` (the `readr` package is part of the `tidyverse`)
+
+```{r}
+concrete <- read_csv("../data/concrete.csv", col_types = cols())
+```
+
+
+Let us create a new attribute for visualization purposes, `strength_range`: 
+
+```{r}
+new_concrete <- concrete %>%
+  mutate(strength_range = cut(Concrete_compressive_strength, 
+                              breaks = quantile(Concrete_compressive_strength, 
+                                                probs = seq(0, 1, 0.2))) )
+```
+
+
+
+1. Explore the distribution of 2 of the continuous variables available in the dataset. Do ranges make sense? Comment on your findings.
+## Cement Distribution
+
+
+```{r fig.alt="Histogram showing the distribution of cement content in concrete mixtures."}
+
+ggplot(concrete, aes(x = Cement)) +
+  geom_histogram(
+    bins = 30,
+    fill = "steelblue",
+    color = "white"
+  ) +
+  labs(
+    title = "Distribution of Cement",
+    x = "Cement (kg/m³)",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+```
+## Water Distribution
+
+```{r fig.alt="Histogram showing the distribution of water content in concrete mixtures."}
+
+ggplot(concrete, aes(x = Water)) +
+  geom_histogram(
+    bins = 30,
+    fill = "darkorange",
+    color = "white"
+  ) +
+  labs(
+    title = "Distribution of Water",
+    x = "Water (kg/m³)",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+```
+
+**Comment:** The histogram of cement shows that the amount of cement varies across a wide range of mixtures, while the amount of water is concentrated within a narrower range. Both variables appear to have realistic values without obvious errors or impossible measurements. These distributions suggest the dataset is suitable for further analysis of concrete strength.
+
+2. Use a _temporal_ indicator such as the one available in the variable `Age` (measured in days). Generate a plot similar to the one shown below. Comment on your results.
+
+```{r, echo = FALSE, out.width="80%", fig.align='center'}
+knitr::include_graphics("https://raw.githubusercontent.com/aalhamadani/dataviz_final_project/main/figures/concrete_strength.png")
+```
+```{r fig.alt="Boxplot showing concrete compressive strength for different curing ages."}
+
+ggplot(concrete,
+       aes(x = factor(Age),
+           y = Concrete_compressive_strength)) +
+  geom_boxplot(fill = "skyblue", color = "navy") +
+  labs(
+    title = "Concrete Compressive Strength by Age",
+    x = "Age (days)",
+    y = "Concrete Compressive Strength (MPa)"
+  ) +
+  theme_minimal()
+
+```
+**Comment:** The boxplot shows that concrete compressive strength generally increases as the curing age increases. Samples cured for longer periods tend to have higher median strengths, although there is still variability within each age group. This indicates that curing time plays an important role in the development of concrete strength.
+3. Create a scatterplot similar to the one shown below. Pay special attention to which variables are being mapped to specific aesthetics of the plot. Comment on your results. 
+
+```{r, echo = FALSE, out.width="80%", fig.align='center'}
+knitr::include_graphics("https://raw.githubusercontent.com/aalhamadani/dataviz_final_project/main/figures/cement_plot.png")
+```
+```{r fig.alt="Scatterplot showing the relationship between cement content and concrete compressive strength, with color representing strength range and point size representing curing age."}
+
+ggplot(
+  new_concrete,
+  aes(
+    x = Cement,
+    y = Concrete_compressive_strength,
+    color = strength_range,
+    size = Age
+  )
+) +
+  geom_point(alpha = 0.7) +
+  scale_color_viridis_d(option = "plasma") +
+  labs(
+    title = "Relationship Between Cement Content and Concrete Strength",
+    x = "Cement (kg/m³)",
+    y = "Concrete Compressive Strength (MPa)",
+    color = "Strength Range",
+    size = "Age (days)"
+  ) +
+  theme_minimal()
+
+```
+**Comment:** The scatterplot shows a positive relationship between cement content and concrete compressive strength. Higher cement content generally corresponds to stronger concrete, although there is considerable variation. The color indicates different strength ranges, while the point size represents the curing age, showing that older concrete samples often achieve higher compressive strength.
+
+## Interactive Visualization
+
+```{r fig.alt="Interactive scatterplot of cement content versus concrete compressive strength with hover information for each observation."}
+
+library(plotly)
+
+p <- ggplot(
+  new_concrete,
+  aes(
+    x = Cement,
+    y = Concrete_compressive_strength,
+    color = strength_range,
+    text = paste(
+      "Cement:", Cement,
+      "<br>Strength:", Concrete_compressive_strength,
+      "<br>Age:", Age
+    )
+  )
+) +
+  geom_point(size = 2) +
+  scale_color_viridis_d(option = "plasma") +
+  labs(
+    title = "Interactive Concrete Strength Scatterplot",
+    x = "Cement (kg/m³)",
+    y = "Concrete Strength (MPa)"
+  ) +
+  theme_minimal()
+
+ggplotly(p, tooltip = "text")
+
+```
+
+**Comment:** This interactive visualization allows users to hover over individual observations to view the cement content, concrete strength, and curing age. This provides additional detail that is not available in a static figure.
+
+# Bad Chart Redesign
+
+The following example demonstrates how a misleading chart can be redesigned using better visualization practices.
+
+```{r bad_chart, fig.alt="Bar chart using rainbow colors with unnecessary visual clutter."}
+
+bad_data <- data.frame(
+  Category = c("A", "B", "C", "D"),
+  Value = c(20, 35, 25, 40)
+)
+
+ggplot(bad_data, aes(Category, Value, fill = Category)) +
+  geom_col() +
+  scale_fill_manual(values = c("red", "yellow", "green", "blue")) +
+  labs(
+    title = "Original Chart"
+  ) +
+  theme_gray()
+
+```
+
+**Comment:** The original chart uses multiple bright colors that do not communicate additional information and create unnecessary visual clutter. The redesigned chart uses a single consistent color, a clean theme, and clear axis labels, making it easier to compare values across categories while improving readability and accessibility.
+
+
+### Improved chart
+
+```{r improved_chart, fig.alt="Improved bar chart using a colorblind-friendly palette and a clean theme."}
+
+ggplot(bad_data, aes(Category, Value)) +
+  geom_col(fill = "steelblue") +
+  labs(
+    title = "Improved Chart",
+    x = "Category",
+    y = "Value"
+  ) +
+  theme_minimal()
+
+```

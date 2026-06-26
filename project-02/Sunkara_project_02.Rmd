@@ -1,0 +1,197 @@
+---
+title: "Data Visualization Mini Project 2"
+author: "Vyshnavi Jesu Krishna Saarupya Sunkara"
+output: html_document
+---
+
+# Introduction
+
+## Project Overview
+
+The purpose of this project is to explore player performance characteristics in the FIFA 18 dataset and identify factors associated with overall player ratings. Data visualization techniques are used to examine relationships among player attributes, compare player characteristics, and build a predictive model of player performance.
+
+This project focuses on three main questions:
+
+1. Is there a relationship between player age and overall rating?
+2. Which player attributes appear most strongly associated with overall rating?
+3. How can visualizations and statistical modeling help explain differences in player performance?
+
+The project includes an interactive visualization, a spatial visualization, and a model visualization as required by the assignment.
+
+# Data Loading and Exploration
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(tidyverse)
+library(plotly)
+library(sf)
+library(broom)
+```
+
+```{r}
+fifa <- read_csv("../data/fifa18.csv")
+
+dim(fifa)
+
+names(fifa)
+
+glimpse(fifa)
+```
+
+## Data Cleaning
+
+The FIFA 18 dataset contains 17,706 observations and 40 variables describing player demographics and performance attributes. Before conducting any analysis, the dataset was examined for missing values and data quality issues.
+
+A missing value assessment was performed to ensure that summary statistics and visualizations would not be affected by incomplete observations. This step was particularly important because missing values can produce misleading summaries and plotting warnings.
+
+
+```{r}
+missing_values <- colSums(is.na(fifa))
+missing_values[missing_values > 0]
+```
+
+The missing value assessment revealed that no variables contained missing observations. As a result, no records were removed and no imputation procedures were required. This ensured that all visualizations and statistical analyses were based on complete information.
+
+## Summary Statistics
+
+```{r}
+summary(
+  fifa %>%
+    select(age, overall, potential, dribbling, finishing)
+)
+```
+
+### Summary Statistics Interpretation
+
+The FIFA 18 dataset contains players between the ages of 16 and 47, with an average age of approximately 25 years. The average overall rating is about 66, while the average potential rating is approximately 71, suggesting that many players have room for development. Dribbling scores tend to be relatively high compared to finishing scores, indicating variation in player skill profiles. These summary statistics provide an initial overview of player characteristics before exploring the relationships through visualization.
+
+# Interactive Visualization: Age and Overall Rating
+
+This visualization explores the relationship between player age and overall rating. An interactive scatter plot was selected because it allows users to inspect individual players and identify patterns, clusters, and outliers. Hover information includes player name, club, and nationality to provide additional context.
+
+```{r}
+best_player <- fifa %>%
+  filter(overall == max(overall))
+
+p1 <- ggplot(
+  fifa,
+  aes(
+    x = age,
+    y = overall,
+    text = paste(
+      "Player:", name,
+      "<br>Club:", club,
+      "<br>Nationality:", nationality
+    )
+  )
+) +
+  geom_point(
+    color = "steelblue",
+    alpha = 0.5
+  ) +
+  geom_point(
+    data = best_player,
+    color = "red",
+    size = 3
+  ) +
+annotate(
+  "text",
+  x = best_player$age,
+  y = best_player$overall + 2,
+  label = "Highest Rated Player",
+  color = "red",
+  fontface = "bold",
+  size = 4
+) +
+  labs(
+    title = "Age vs Overall Player Rating",
+    subtitle = "Highest-rated player highlighted in red",
+    x = "Age",
+    y = "Overall Rating"
+  ) +
+  theme_minimal()
+
+ggplotly(p1, tooltip = "text")
+```
+
+
+### Interactive Visualization Interpretation
+
+The interactive scatter plot reveals a clear relationship between age and overall player rating. Player ratings generally increase from the late teenage years into the mid-to-late twenties, where many of the highest-rated players are concentrated. After approximately age 30, overall ratings begin to show greater variation and a gradual decline for many players.
+
+Several highly rated players remain competitive well into their thirties, suggesting that experience and skill development can offset age-related declines. The interactive features allow individual players to be examined more closely by displaying their name, club, and nationality when hovering over each point.
+
+# Spatial Visualization: Florida Lakes
+
+Spatial visualizations help reveal geographic patterns that may not be visible in traditional charts. The Florida Lakes shapefile was used to create a map of lake locations throughout the state of Florida. This visualization demonstrates the spatial distribution of water bodies and provides geographic context for understanding the dataset.
+
+```{r}
+fl_lakes <- st_read("../data/Florida_Lakes/Florida_Lakes.shp",
+                    quiet = TRUE)
+
+ggplot(fl_lakes) +
+  geom_sf(fill = "lightblue",
+          color = "darkblue",
+          alpha = 0.7) +
+  labs(
+    title = "Florida Lakes Spatial Distribution",
+    subtitle = "Locations of lakes across Florida",
+    x = "",
+    y = ""
+  ) +
+  theme_minimal()
+```
+
+### Spatial Visualization Interpretation
+
+The spatial visualization reveals that lakes are distributed throughout Florida, with particularly high concentrations in central and northern regions of the state. Several large lakes are visible, while many smaller lakes are scattered across the peninsula. The geographic clustering suggests that lake formation is influenced by Florida's geology, topography, and hydrologic conditions. This visualization demonstrates how spatial data can provide insights that would be difficult to observe using non-geographic charts.
+
+# Model Visualization: Predicting Overall Player Rating
+
+To better understand which player attributes are associated with overall rating, a linear regression model was developed. The model uses several technical skills as predictors of player performance. Visualizing the regression coefficients helps identify which attributes have the strongest relationship with overall rating.
+
+```{r}
+player_model <- lm(
+  overall ~ age + potential + dribbling + finishing,
+  data = fifa
+)
+
+model_results <- tidy(player_model)
+
+ggplot(
+  model_results[-1, ],
+  aes(
+    x = reorder(term, estimate),
+    y = estimate
+  )
+) +
+  geom_col(fill = "darkgreen") +
+  coord_flip() +
+  labs(
+    title = "Regression Coefficients for Overall Rating Model",
+    x = "Predictor",
+    y = "Coefficient Estimate"
+  ) +
+  theme_minimal()
+```
+
+### Model Visualization Interpretation
+
+The regression model suggests that potential rating and age are the strongest predictors of overall player rating among the variables included in the model. Potential rating exhibits a strong positive relationship with overall rating, indicating that players with greater projected ability tend to receive higher current ratings. Dribbling also contributes positively to overall performance, while finishing has a relatively smaller effect in this model.
+
+These results suggest that player evaluations in FIFA 18 are influenced by a combination of current skill level, future potential, and player development characteristics.
+
+# Discussion
+
+The visualizations collectively provide insight into player performance and geographic data. The interactive scatter plot demonstrated that player ratings generally increase through the twenties before becoming more variable at older ages. The spatial visualization illustrated the geographic distribution of lakes across Florida and highlighted the usefulness of spatial analysis for understanding geographic datasets.
+
+The regression model provided additional evidence that player potential is strongly associated with overall rating. Together, the visualizations demonstrate how different analytical approaches can be used to explore relationships within data and communicate findings effectively.
+
+One challenge encountered during the project was selecting visualizations that clearly communicated meaningful patterns while satisfying the requirements for interactive, spatial, and model-based analysis. Careful attention was also given to data quality assessment to ensure that missing values would not affect the results.
+
+# Conclusion
+
+This project explored the FIFA 18 dataset and Florida Lakes spatial dataset through interactive, geographic, and statistical visualizations. The analysis showed that player ratings are associated with age, potential, and technical skills, while the Florida Lakes map demonstrated the value of geographic visualization for understanding spatial distributions.
+
+The project successfully incorporated multiple visualization techniques and highlighted how data visualization can be used to identify trends, communicate findings, and support data-driven insights.

@@ -1,0 +1,242 @@
+---
+title: "Data Visualization - Mini-Project 1"
+author: "Vyshnavi Jesu Krishna Saarupya Sunkara `vsunkara3613@floridapoly.edu`"
+output:
+  html_document:
+    df_print: paged
+---
+
+
+## Introduction
+
+The FIFA World Cup is one of the most widely viewed sporting events in the world. This project analyzes historical World Cup match data to explore trends in scoring, attendance, and team performance. Using the tidyverse package in R, the dataset was cleaned, summarized, and visualized to identify meaningful patterns across tournaments.
+## Load Libraries
+```{r,message=FALSE, warning=FALSE}
+library(tidyverse)
+```
+# Data Source
+
+The dataset used in this project is the FIFA World Cup Matches dataset from "https://github.com/aalhamadani/datasets/blob/main/WorldCupMatches.csv". It contains historical match-level information from FIFA World Cup tournaments, including participating teams, goals scored, attendance figures, stadium information, tournament years, etc. The dataset consists of 4,572 observations and 20 variables, providing a comprehensive view of World Cup history.
+
+## Load Data
+```{r}
+wc <- read.csv("../data/WorldCupMatches.csv")
+head(wc)
+```
+
+```{r}
+#glimpse(wc)
+summary(wc)
+dim(wc)
+```
+## Data Cleaning
+
+Before analysis, the dataset was inspected using `glimpse()` and `summary()` to identify missing values and understand variable types. Several columns contained a large number of missing values, particularly goal and attendance variables.
+
+To ensure accurate calculations, rows with missing values were excluded where necessary using the `na.rm = TRUE` argument within summary functions. The original dataset was preserved, and data cleaning was performed only during analysis. This approach minimized data loss while ensuring that statistical summaries and visualizations were based on valid observations.
+
+```{r}
+wc_clean <- wc %>%
+  filter(!is.na(Year))
+
+dim(wc_clean)
+names(wc_clean)
+```
+
+
+## Data Preparation and Analysis
+
+Before creating visualizations, the dataset was explored to understand its structure and identify relevant variables. Summary statistics and data inspection functions were used to examine the number of observations, variable types, and potential missing values.
+
+Several tidyverse functions were applied throughout the analysis. The `group_by()` function was used to organize data by tournament year, while `summarize()` was used to calculate average goals and attendance values. The `filter()` function was applied to identify high-scoring matches and focus on specific subsets of the data. These transformations simplified the dataset and made it easier to uncover trends and relationships.
+
+```{r}
+wc_clean %>%
+  summarize(
+    Matches = n(),
+    Avg_Home_Goals = mean(Home.Team.Goals, na.rm = TRUE),
+    Avg_Away_Goals = mean(Away.Team.Goals, na.rm = TRUE),
+    Avg_Attendance = mean(Attendance, na.rm = TRUE)
+  )
+```
+
+The summary statistics indicate the average number of goals scored by home and away teams, as well as the average attendance per match. These values provide a baseline understanding of scoring patterns and audience engagement throughout World Cup history.
+
+## Goals by Tournament Year
+
+To investigate scoring trends, the average goals scored by home and away teams were calculated for each World Cup tournament year.
+```{r}
+goals_year <- wc_clean %>%
+  group_by(Year) %>%
+  summarize(
+    Avg_Home_Goals = mean(Home.Team.Goals, na.rm = TRUE),
+    Avg_Away_Goals = mean(Away.Team.Goals, na.rm = TRUE)
+  )
+
+goals_year
+```
+
+Grouping the data by year allows comparison of scoring performance across tournaments. The results reveal how offensive production has changed throughout World Cup history.
+
+
+## High Scoring Matches
+
+Matches with more than five total goals were identified to examine unusually high-scoring games.
+
+```{r}
+high_scoring <- wc_clean %>%
+  filter(Home.Team.Goals + Away.Team.Goals > 5)
+
+high_scoring %>%
+  select(
+    Year,
+    Home.Team.Name,
+    Away.Team.Name,
+    Home.Team.Goals,
+    Away.Team.Goals
+  )
+```
+These matches represent exceptional offensive performances. Examining such games helps identify memorable encounters and provides insight into periods when scoring was particularly high.
+
+## Attendance Analysis
+
+Average attendance was calculated for each tournament year to understand how spectator interest has evolved.
+
+```{r}
+attendance_year <- wc_clean %>%
+  group_by(Year) %>%
+  summarize(
+    Avg_Attendance = mean(Attendance, na.rm = TRUE)
+  )
+
+attendance_year
+```
+
+Attendance figures provide an indication of the popularity of the World Cup over time. Changes in attendance may reflect tournament expansion, improvements in stadium infrastructure, and increasing global interest in football.
+
+## Visualization 1: Average Goals per Match by Year
+
+### Research Question
+
+How has the average number of goals scored per match changed across FIFA World Cup tournaments?
+
+```{r}
+goals_year <- wc_clean %>%
+  group_by(Year) %>%
+  summarize(
+    Avg_Goals = mean(Home.Team.Goals + Away.Team.Goals)
+  )
+
+ggplot(goals_year,
+       aes(x = Year, y = Avg_Goals)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "steelblue", size = 2) +
+  labs(
+    title = "Average Goals per Match by World Cup Year",
+    x = "Tournament Year",
+    y = "Average Goals"
+  ) +
+  theme_minimal()
+```
+
+### Discussion
+
+This visualization examines scoring trends across FIFA World Cup tournaments. The data was grouped by tournament year and the average number of goals per match was calculated. A line chart was selected because it effectively displays changes over time and highlights long-term trends.
+
+The chart reveals fluctuations in scoring rates throughout World Cup history. Some tournaments experienced higher average goal totals, while others featured more defensive play and lower scoring matches. These variations may reflect tactical changes, differences in team quality, and evolving styles of football. The visualization helps identify periods when offensive play was particularly prominent.
+
+## Visualization 2: Average Attendance by Year
+
+### Research Question
+
+How has average match attendance changed throughout FIFA World Cup history?
+
+```{r}
+ggplot(attendance_year,
+       aes(x = factor(Year),
+           y = Avg_Attendance)) +
+  geom_col(fill = "darkgreen") +
+  labs(
+    title = "Average Match Attendance by World Cup Year",
+    x = "Tournament Year",
+    y = "Average Attendance"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+### Discussion
+
+This visualization investigates spectator interest in the FIFA World Cup over time. Average attendance was calculated for each tournament year and displayed using a bar chart. A bar chart was chosen because it facilitates comparison between discrete tournament years.
+
+The results indicate how attendance levels have evolved as the tournament expanded globally. Higher attendance figures in certain years may be associated with larger stadium capacities, successful host nations, or increased international interest in football. This visualization demonstrates the growing popularity and global reach of the World Cup.
+
+## Visualization 3: Top 10 Goal-Scoring Nations
+
+### Research Question
+
+Which national teams have scored the most goals in FIFA World Cup history?
+
+```{r}
+home <- wc_clean %>%
+  select(Team = Home.Team.Name,
+         Goals = Home.Team.Goals)
+
+away <- wc_clean %>%
+  select(Team = Away.Team.Name,
+         Goals = Away.Team.Goals)
+
+all_goals <- bind_rows(home, away) %>%
+  mutate(Team = ifelse(Team == "Germany FR", "Germany", Team))
+
+top_teams <- all_goals %>%
+  filter(!is.na(Goals)) %>%
+  group_by(Team) %>%
+  summarize(TotalGoals = sum(Goals)) %>%
+  arrange(desc(TotalGoals)) %>%
+  slice(1:10)
+
+ggplot(top_teams,
+       aes(x = reorder(Team, TotalGoals),
+           y = TotalGoals)) +
+  geom_col(fill = "orange") +
+  coord_flip() +
+  labs(
+    title = "Top 10 Goal-Scoring Nations in World Cup History",
+    x = "Team",
+    y = "Total Goals"
+  ) +
+  theme_minimal()
+```
+
+### Discussion
+
+This visualization identifies the most successful attacking teams in FIFA World Cup history. Goal totals from both home and away matches were combined and aggregated for each nation. Historical team names were consolidated (such as assigning "Germany FR" match data directly to "Germany") to maintain logical accuracy. A horizontal bar chart was selected because it improves readability when comparing team names and rankings.
+
+The chart highlights nations that have consistently performed well across multiple tournaments. Teams appearing near the top of the ranking have not only participated frequently but have also demonstrated sustained offensive effectiveness. Ordering the bars by total goals allows viewers to quickly identify the leading goal-scoring countries and compare their achievements.
+
+
+# Reflection on Visualization Design
+
+## What were the original charts you planned to create for this assignment?
+
+For this assignment, I planned to create visualizations that would highlight different aspects of FIFA World Cup history. The first chart focused on the average number of goals scored per match over time to understand scoring trends across tournaments. The second chart examined average match attendance by tournament year to investigate how spectator interest has evolved. The third chart displayed the top goal-scoring nations in World Cup history to identify the most successful offensive teams. These charts were selected because they address different dimensions of the dataset, including performance, popularity, and historical success.
+
+## What story could you tell with your plots?
+
+The visualizations collectively tell the story of how the FIFA World Cup has evolved over time. The goals-per-match chart shows that scoring patterns have fluctuated across tournaments, reflecting changes in playing styles and competition levels. The attendance chart demonstrates the increasing global popularity of the World Cup and the growing engagement of football fans worldwide. The top goal-scoring nations chart highlights the dominance of historically successful football countries that have consistently performed well over multiple tournaments. Together, the plots show the development of the World Cup as both a sporting competition and a global event.
+
+## How did you apply the principles of data visualization and design for this assignment?
+
+
+Several visualization design principles were applied throughout this project. Line charts were used to display trends over time because they clearly show changes across tournament years. Bar charts were used for attendance comparisons because they allow accurate comparison of values across discrete categories. Horizontal bar charts were selected for team rankings because they improve readability when category labels are long.
+
+The visualizations emphasize clarity by using descriptive titles, labeled axes, and minimal visual clutter. Colors were used consistently to distinguish different analyses while maintaining readability. The charts were designed to communicate insights efficiently without overwhelming the viewer with unnecessary information.
+
+# Conclusion
+
+This project analyzed historical FIFA World Cup match data using data wrangling and visualization techniques available in the tidyverse ecosystem. The dataset was explored, cleaned, and summarized to investigate scoring trends, attendance patterns, and team performance.
+
+The first visualization demonstrated how average goals per match have varied across different World Cup tournaments, revealing fluctuations in offensive performance over time. The second visualization showed changes in attendance, highlighting the increasing popularity and global significance of the tournament. The third visualization identified the most successful goal-scoring nations, illustrating the dominance of historically strong football teams.
+
+Overall, the project demonstrates how data visualization can transform raw match records into meaningful insights. By combining statistical summaries with graphical representations, complex patterns become easier to interpret and communicate. Future analyses could examine player-level statistics, tournament stages, or regional performance differences to gain additional insights into World Cup history.
