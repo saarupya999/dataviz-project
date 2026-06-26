@@ -14,7 +14,7 @@ In the `project_01/` folder you can find a revised version of my first mini-proj
 
 *Average Goals Scored by Tournament Year*
 
-<img src="/Users/vyshnavi/Desktop/dataviz_final_project-main/figures" width="70%" height="70%">
+<img src="figures/top_10_scoring_nations.png" width="70%" height="70%">
 
 ---
 
