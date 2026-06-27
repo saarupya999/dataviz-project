@@ -25,6 +25,8 @@ The project includes an interactive visualization, a spatial visualization, and 
 knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
 library(tidyverse)
 library(plotly)
+library(rnaturalearth)
+library(rnaturalearthdata)
 library(sf)
 library(broom)
 ```
@@ -71,11 +73,14 @@ The FIFA 18 dataset contains players between the ages of 16 and 47, with an aver
 This visualization explores the relationship between player age and overall rating. An interactive scatter plot was selected because it allows users to inspect individual players and identify patterns, clusters, and outliers. Hover information includes player name, club, and nationality to provide additional context.
 
 ```{r}
-best_player <- fifa %>%
+fifa_top <- fifa %>%
+  filter(overall >= 80)
+
+best_player <- fifa_top %>%
   filter(overall == max(overall))
 
 p1 <- ggplot(
-  fifa,
+  fifa_top,
   aes(
     x = age,
     y = overall,
@@ -111,8 +116,15 @@ annotate(
     y = "Overall Rating"
   ) +
   theme_minimal()
+interactive_plot <- ggplotly(p1, tooltip = "text")
 
-ggplotly(p1, tooltip = "text")
+interactive_plot
+
+htmlwidgets::saveWidget(
+  interactive_plot,
+  "fifa18_interactive_plot.html",
+  selfcontained = TRUE
+)
 ```
 
 
@@ -122,30 +134,47 @@ The interactive scatter plot reveals a clear relationship between age and overal
 
 Several highly rated players remain competitive well into their thirties, suggesting that experience and skill development can offset age-related declines. The interactive features allow individual players to be examined more closely by displaying their name, club, and nationality when hovering over each point.
 
-# Spatial Visualization: Florida Lakes
+# Spatial Visualization: Global Distribution of Elite FIFA 18 Players
 
-Spatial visualizations help reveal geographic patterns that may not be visible in traditional charts. The Florida Lakes shapefile was used to create a map of lake locations throughout the state of Florida. This visualization demonstrates the spatial distribution of water bodies and provides geographic context for understanding the dataset.
+This spatial visualization illustrates the global distribution of elite FIFA 18 players with an overall rating of 80 or higher. By mapping player nationality, the visualization highlights countries that produce the largest number of highly rated football players and supports the overall FIFA analysis.
 
 ```{r}
-fl_lakes <- st_read("../data/Florida_Lakes/Florida_Lakes.shp",
-                    quiet = TRUE)
+elite_players <- fifa %>%
+  filter(overall >= 80) %>%
+  group_by(nationality) %>%
+  summarise(ElitePlayers = n())
 
-ggplot(fl_lakes) +
-  geom_sf(fill = "lightblue",
-          color = "darkblue",
-          alpha = 0.7) +
-  labs(
-    title = "Florida Lakes Spatial Distribution",
-    subtitle = "Locations of lakes across Florida",
-    x = "",
-    y = ""
+world <- ne_countries(scale = "medium", returnclass = "sf")
+
+elite_players$nationality[elite_players$nationality == "England"] <- "United Kingdom"
+elite_players$nationality[elite_players$nationality == "Korea Republic"] <- "South Korea"
+elite_players$nationality[elite_players$nationality == "USA"] <- "United States of America"
+
+world_elite <- world %>%
+  left_join(elite_players, by = c("name" = "nationality"))
+
+ggplot(world_elite) +
+  geom_sf(aes(fill = ElitePlayers), color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "plasma",
+    na.value = "grey90",
+    name = "Elite Players"
   ) +
-  theme_minimal()
+  labs(
+    title = "Elite FIFA 18 Players by Country",
+    subtitle = "Countries with players having an Overall Rating of 80 or higher",
+    caption = "Source: FIFA 18 Player Dataset"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 11, hjust = 0.5),
+    plot.caption = element_text(size = 9, face = "italic")
+  )
 ```
 
 ### Spatial Visualization Interpretation
-
-The spatial visualization reveals that lakes are distributed throughout Florida, with particularly high concentrations in central and northern regions of the state. Several large lakes are visible, while many smaller lakes are scattered across the peninsula. The geographic clustering suggests that lake formation is influenced by Florida's geology, topography, and hydrologic conditions. This visualization demonstrates how spatial data can provide insights that would be difficult to observe using non-geographic charts.
+The spatial visualization shows that elite FIFA 18 players are concentrated in European countries, particularly Spain, Germany, France, England, and Italy. South American countries such as Brazil and Argentina also contribute a large number of highly rated players, reflecting their long-standing football traditions.Among all countries, Spain has one of the highest numbers of elite FIFA 18 players.. In contrast, relatively few elite players originate from countries outside Europe and South America.
 
 # Model Visualization: Predicting Overall Player Rating
 
@@ -173,13 +202,17 @@ ggplot(
     x = "Predictor",
     y = "Coefficient Estimate"
   ) +
-  theme_minimal()
+  theme_minimal() +
+theme(
+  plot.title = element_text(size = 16, face = "bold", hjust = 0.5),
+  axis.title = element_text(size = 13, face = "bold"),
+  axis.text = element_text(size = 11)
+)
 ```
 
 ### Model Visualization Interpretation
 
-The regression model suggests that potential rating and age are the strongest predictors of overall player rating among the variables included in the model. Potential rating exhibits a strong positive relationship with overall rating, indicating that players with greater projected ability tend to receive higher current ratings. Dribbling also contributes positively to overall performance, while finishing has a relatively smaller effect in this model.
-
+The regression results indicate that potential has the strongest positive association with overall player rating, followed by technical attributes such as dribbling and finishing. These findings suggest that both player development potential and technical skills are important predictors of overall performance.
 These results suggest that player evaluations in FIFA 18 are influenced by a combination of current skill level, future potential, and player development characteristics.
 
 # Discussion

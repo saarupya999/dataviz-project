@@ -325,6 +325,7 @@ ggplot(
 **Comment:** The scatterplot shows a positive relationship between cement content and concrete compressive strength. Higher cement content generally corresponds to stronger concrete, although there is considerable variation. The color indicates different strength ranges, while the point size represents the curing age, showing that older concrete samples often achieve higher compressive strength.
 
 ## Interactive Visualization
+The interactive visualization enables users to investigate the relationship between curing age and concrete compressive strength more closely. Unlike a static figure, users can zoom, pan, and hover over individual observations to examine precise values and identify trends that may not be immediately visible.
 
 ```{r fig.alt="Interactive scatterplot of cement content versus concrete compressive strength with hover information for each observation."}
 
@@ -352,7 +353,15 @@ p <- ggplot(
   ) +
   theme_minimal()
 
-ggplotly(p, tooltip = "text")
+interactive_plot <- ggplotly(p)
+
+interactive_plot
+
+htmlwidgets::saveWidget(
+  interactive_plot,
+  "weather_interactive_plot.html",
+  selfcontained = TRUE
+)
 
 ```
 
@@ -360,7 +369,11 @@ ggplotly(p, tooltip = "text")
 
 # Bad Chart Redesign
 
-The following example demonstrates how a misleading chart can be redesigned using better visualization practices.
+### Visualization Redesign
+
+A well-designed visualization should communicate information accurately and efficiently. The following example compares a poorly designed chart with an improved version that follows visualization best practices. The redesign removes unnecessary visual clutter, improves readability, and presents the data more clearly.
+
+The example demonstrates how a misleading chart can be redesigned using better visualization practices.
 
 ```{r bad_chart, fig.alt="Bar chart using rainbow colors with unnecessary visual clutter."}
 
