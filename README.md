@@ -14,7 +14,7 @@ In the `project_01/` folder you can find a revised version of my first mini-proj
 
 *Top Goal-Scoring Nations in FIFA World Cup History*
 
-<img src="figures/top_10_scoring_nations.png" width="70%" height="70%">
+<img src="figures/top_scoring_nations.png" width="70%" height="70%">
 
 ---
 
@@ -26,7 +26,7 @@ In this project, I explored FIFA 18 player statistics to understand relationship
 
 *Elite players of FIFA world cup*
 
-<img src="figures/fl_higher_ed.png" width="80%" height="80%">
+<img src="figures/Elite_FIFA_world_map.png" width="80%" height="80%">
 
 ---
 
