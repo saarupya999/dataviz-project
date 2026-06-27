@@ -6,7 +6,6 @@ output:
     df_print: paged
 ---
 
-
 ## Introduction
 
 The FIFA World Cup is one of the most widely viewed sporting events in the world. This project analyzes historical World Cup match data to explore trends in scoring, attendance, and team performance. Using the tidyverse package in R, the dataset was cleaned, summarized, and visualized to identify meaningful patterns across tournaments.

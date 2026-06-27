@@ -9,7 +9,7 @@ output:
 
 # Data Visualization Project 03
 
-
+ 
 In this exercise you will explore methods to create different types of data visualizations (such as plotting text data, or exploring the distributions of continuous variables).
 
 

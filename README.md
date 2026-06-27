@@ -12,7 +12,7 @@ In the `project_01/` folder you can find a revised version of my first mini-proj
 
 **Sample data visualization:**
 
-*Average Goals Scored by Tournament Year*
+*Top Goal-Scoring Nations in FIFA World Cup History*
 
 <img src="figures/top_10_scoring_nations.png" width="70%" height="70%">
 
@@ -20,11 +20,11 @@ In the `project_01/` folder you can find a revised version of my first mini-proj
 
 ## Project 02
 
-In this project, I explored FIFA 18 player statistics to understand relationships between player characteristics and performance. The project includes an interactive Plotly visualization, a spatial visualization using Florida Lakes shapefiles, and a linear regression model visualization. Find the complete code and report in the `project_02/` folder.
+In this project, I explored FIFA 18 player statistics to understand relationships between player characteristics and performance. The project includes an interactive Plotly visualization, a spatial visualization showing the global distribution of elite FIFA 18 players by nationality, and a linear regression model visualization. The analysis demonstrates how interactive, spatial, and statistical visualizations can be combined to better understand player performance. Find the complete code and report in the project_02/ folder.
 
 **Sample data visualization:**
 
-*Florida Lakes Spatial Distribution*
+*Elite players of FIFA world cup*
 
 <img src="figures/fl_higher_ed.png" width="80%" height="80%">
 
@@ -32,7 +32,7 @@ In this project, I explored FIFA 18 player statistics to understand relationship
 
 ## Project 03
 
-In this project, I explored different visualization techniques using Tampa International Airport weather data and the Concrete Compressive Strength dataset. The project includes histograms, density plots, faceted density plots, ridgeline plots, precipitation visualizations, scatterplots, an interactive visualization, accessibility improvements, and a redesign of a poorly designed chart.
+In this project, I explored advanced visualization techniques using the Tampa International Airport Weather dataset and the Concrete Compressive Strength dataset. The project includes histograms, density plots, ridgeline plots, scatterplots, an interactive Plotly visualization, accessible visualizations using colorblind-friendly palettes, and a redesign of a poorly designed chart to demonstrate effective visualization principles.
 
 **Sample data visualization:**
 
